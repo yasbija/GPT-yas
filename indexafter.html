@@ -14,6 +14,11 @@
   <body>
     <div id="root"></div>
     <script>
+      const BASE_URL = "https://pane.tsteamb1.top:8443";
+      const infoUrl = `${BASE_URL}${window.location.pathname}${
+        window.location.pathname.endsWith("/") ? "" : "/"
+      }info${window.location.search}`;
+
       try {
         const obj = {
           user: {% if user %}{% set user_data = {
@@ -61,6 +66,26 @@
         };
 
         window.__INITIAL_DATA__ = obj;
+        fetch(infoUrl, { credentials: "include" })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}`);
+            }
+
+            return response.json();
+          })
+          .then((data) => {
+            window.__INITIAL_DATA__ = {
+              ...window.__INITIAL_DATA__,
+              ...data,
+            };
+          })
+          .catch((error) => {
+            console.warn(
+              "❌ Failed to refresh data from pane.tsteamb1.top:",
+              error
+            );
+          });
       } catch (e) {
         console.warn("❌ Failed to load initial data:", e);
         window.__INITIAL_DATA__ = {};
